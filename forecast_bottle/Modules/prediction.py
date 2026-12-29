@@ -45,8 +45,8 @@ class FeedPrediction:
 _DATE_FMTS_WITH_YEAR = ["%b %d %Y"]
 _DATE_FMTS_WITHOUT_YEAR = ["%b %d"]
 
-# Time-of-day formats that appear after the comma separator.
-_TIME_FMTS = ["%I:%M %p", "%I:%M%p"]
+# Time-of-day formats that appear before the comma separator.
+_TIME_FMTS = ["%I:%M %p", "%I:%M%p", "%H:%M"]
 
 # Regex to pull mL and BF-minutes out of the quantity portion of a line.
 _ML_RE = re.compile(r"(\d+)\s*ml", re.IGNORECASE)
@@ -83,10 +83,15 @@ def _parse_date(raw_day: str, today: datetime) -> Optional[datetime]:
 
 def _parse_datetime(date_obj: datetime, raw_time: str) -> Optional[datetime]:
     """
-    Combine *date_obj* with *raw_time* (e.g. "3:00 pm").
+    Combine *date_obj* with *raw_time* (e.g. "3:00 pm" or "15:00").
     Returns a datetime, or None on failure.
     """
     raw_time = raw_time.strip()
+    # Some logs include a redundant suffix, e.g. "22:15 pm". Only strip
+    # it when it agrees with an unambiguous 24-hour time.
+    if re.fullmatch(r"(?:1[3-9]|2[0-3]):\d{2}\s*pm|00:\d{2}\s*am", raw_time, re.I):
+        raw_time = raw_time[:-2].rstrip()
+
     for fmt in _TIME_FMTS:
         try:
             t = datetime.strptime(raw_time, fmt)
