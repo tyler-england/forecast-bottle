@@ -14,12 +14,13 @@ Jan 1 - 3:00 pm, 30 mL
 Jan 1 - 3:00 pm, 15 min BF
 ```
 
+- Times can use a 12-hour clock (`10:15 pm`) or a 24-hour clock (`22:15`). A redundant suffix such as `22:15 pm` is accepted, but a conflicting one such as `22:15 am` causes the entry to be skipped.
 - Bottle feeds are measured in mL
 - Breastfeeds are measured in minutes
 - Either value can be omitted; if both are present, mL must come first
 - "BF" is optional — `15 min` is parsed the same as `15 min BF`
 
-The script uses the past few days of data to predict when the next feed will happen and how much will be needed. Run it on a schedule (e.g. via cron) for consistent notifications.
+The script uses the past few days of data to predict when the next feed will happen and how much will be needed. If you've only logged feeds for today, the script will ask for a previous day of data before it can make a prediction. Run it on a schedule (e.g. via cron) for consistent notifications.
 
 ## Setup
 
